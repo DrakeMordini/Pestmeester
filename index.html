@@ -43,6 +43,22 @@ textarea{resize:vertical;min-height:60px}
 .shop-card-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .shop-card-header h2{text-transform:none;letter-spacing:0;font:700 20px Georgia,serif}
 .shop-card-header button{flex:none}
+.haggle-panel{background:#131d15;border:1px solid var(--border);border-radius:8px;padding:12px;display:grid;gap:10px}
+.haggle-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.haggle-header h3{margin:0;font-size:14px;color:var(--gold)}
+.haggle-current{font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.haggle-current.discount{color:var(--green)}
+.haggle-current.markup{color:var(--red)}
+.haggle-controls{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.haggle-controls .shop-label{flex:1;min-width:130px;max-width:220px}
+.haggle-controls button{flex:none}
+.haggle-presets{display:flex;gap:6px;flex-wrap:wrap}
+.haggle-presets button{padding:6px 11px;font-size:12px;flex:1;min-width:54px}
+.haggle-item-price{padding:6px 9px;border-radius:5px;background:#1c2a20;color:var(--gold);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.haggle-item-price .base-note{color:var(--muted);font-weight:400}
+.haggle-message{font-size:12px;color:var(--muted)}
+.haggle-message.error{color:var(--red)}
+@media(max-width:430px){.haggle-controls .shop-label{max-width:none;flex:1 1 100%}.haggle-controls button{flex:1}}
 .shop-items{display:grid;gap:10px}
 .item-editor{display:grid;gap:10px;background:#131d15;border:1px solid var(--border);border-radius:8px;padding:12px}
 .item-fields{display:grid;grid-template-columns:minmax(120px,2fr) minmax(75px,1fr) minmax(75px,1fr);gap:9px}
@@ -148,7 +164,19 @@ textarea{resize:vertical;min-height:60px}
 </section>
 <section class="shop-card" aria-label="Merchant inventory">
 <div class="shop-card-header"><h2 id="inventoryTitle">Inventory</h2><button id="addItem" class="primary">+ Add item</button></div>
-<p class="hint">Edit prices in Kernels and stock quantities. Blank price means “Ask merchant”; blank stock means untracked. Use Sell one after a roleplay purchase.</p>
+<section class="haggle-panel" aria-label="Shop-wide haggle">
+<div class="haggle-header"><h3>Haggle · whole shop</h3><span id="haggleCurrent" class="haggle-current" role="status">Normal prices</span></div>
+<div class="haggle-controls">
+<label class="shop-label">Price adjustment (%)<input id="hagglePercent" type="number" min="-100" max="1000" step="0.01" inputmode="decimal" value="0" aria-describedby="haggleHelp"></label>
+<button id="haggleApply" class="primary">Apply</button><button id="haggleReset">Reset prices</button>
+</div>
+<div class="haggle-presets" aria-label="Quick adjustments">
+<button data-haggle="-20">−20%</button><button data-haggle="-10">−10%</button><button data-haggle="-5">−5%</button><button data-haggle="5">+5%</button><button data-haggle="10">+10%</button><button data-haggle="20">+20%</button>
+</div>
+<p class="hint" id="haggleHelp">Negative = discount; positive = markup. Every adjusted price rounds up to a whole Kernel. Adjustments always use the original base price.</p>
+<p id="haggleMessage" class="haggle-message" role="status" aria-live="polite"></p>
+</section>
+<p class="hint">Edit base prices in Kernels and stock quantities. Blank price means “Ask merchant”; blank stock means untracked. Use Sell one after a roleplay purchase.</p>
 <div id="merchantItems" class="shop-items"></div>
 <div class="shop-buttons"><button id="shopSaveSession">Download session backup</button></div>
 <p id="shopStorageStatus" class="hint" role="status"></p>
@@ -174,12 +202,30 @@ const pristineHtml=isPlayer?null:"<!doctype html>\n"+document.documentElement.ou
 const PLAYER="pestmeester-player", ROOMKEY="pestmeester-room-v1", SHOPKEY="pestmeester-shops-v1";
 const safeStore={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 function makeId(){if(crypto.randomUUID)return crypto.randomUUID();return makeRoom()}
-function newMerchant(name="New merchant"){return {id:makeId(),name,description:"",items:[]}}
+function newMerchant(name="New merchant"){return {id:makeId(),name,description:"",priceAdjustment:0,items:[]}}
 function defaultShops(){return {merchants:[newMerchant("General Merchant"),newMerchant("Ringrold's Market"),newMerchant("We Buy Gold")],activeId:null}}
 function txt(v,max){return typeof v==="string"?v.slice(0,max):""}
 function amount(v,integer=false){if(v===null||v===undefined||String(v).trim()==="")return null;const n=Number(v);if(!Number.isFinite(n)||n<0)return null;return Math.min(999999999,integer?Math.floor(n):Math.round(n*100)/100)}
+// Percentages belong to a merchant and never overwrite its item base prices.
+const HAGGLE_MIN=-100,HAGGLE_MAX=1000,MAX_PRICE=999999999;
+function parseHaggle(v){
+ if((typeof v!=="number"&&typeof v!=="string")||String(v).trim()==="")throw new Error("Enter a percentage from −100 to +1000.");
+ const n=Number(v);
+ if(!Number.isFinite(n)||n<HAGGLE_MIN||n>HAGGLE_MAX)throw new Error("Enter a percentage from −100 to +1000.");
+ return Math.round(n*100)/100||0;
+}
+function cleanHaggle(v){try{return parseHaggle(v??0)}catch{return 0}}
+function haggledPrice(base,percent){
+ if(base===null||base===undefined)return null;
+ const bp=Math.round(cleanHaggle(percent)*100);
+ if(!bp)return base;
+ // Scale into integer cents and hundredths of a percent, avoiding floating-point
+ // errors such as 100 * 1.1 becoming 110.00000000000001 before rounding up.
+ const scaled=Math.round(base*100)*(10000+bp);
+ return Math.min(MAX_PRICE,Math.ceil(scaled/1000000));
+}
 function cleanItem(v){return {id:txt(v?.id,100)||makeId(),name:txt(v?.name,120),description:txt(v?.description,1500),price:amount(v?.price),quantity:amount(v?.quantity,true)}}
-function cleanMerchant(v){const seen=new Set();return {id:txt(v?.id,100)||makeId(),name:txt(v?.name,100)||"Unnamed merchant",description:txt(v?.description,1000),items:(Array.isArray(v?.items)?v.items.slice(0,250):[]).map(cleanItem).map(i=>{if(seen.has(i.id))i.id=makeId();seen.add(i.id);return i})}}
+function cleanMerchant(v){const seen=new Set();return {id:txt(v?.id,100)||makeId(),name:txt(v?.name,100)||"Unnamed merchant",description:txt(v?.description,1000),priceAdjustment:cleanHaggle(v?.priceAdjustment),items:(Array.isArray(v?.items)?v.items.slice(0,250):[]).map(cleanItem).map(i=>{if(seen.has(i.id))i.id=makeId();seen.add(i.id);return i})}}
 function cleanShops(v){if(!v||!Array.isArray(v.merchants))return defaultShops();const seen=new Set(),merchants=v.merchants.slice(0,60).map(cleanMerchant).map(m=>{if(seen.has(m.id))m.id=makeId();seen.add(m.id);return m});return {merchants,activeId:merchants.some(m=>m.id===v.activeId)?v.activeId:null}}
 // Shop transfer deliberately accepts data only, never HTML or executable scripts.
 function parseShopImport(raw){
@@ -208,9 +254,10 @@ function parseShopImport(raw){
   if(!item||typeof item!=="object"||Array.isArray(item))throw new Error(label+" must be an object.");
   return {id:makeId(),name:stringField(item.name,label+" name",120,true),description:stringField(item.description,label+" description",1500),price:numberField(item.price,label+" price"),quantity:numberField(item.quantity??item.stock,label+" quantity",true)};
  });
- return {id:makeId(),name,description,items};
+ const priceAdjustment=data.priceAdjustment===undefined||data.priceAdjustment===null?0:parseHaggle(data.priceAdjustment);
+ return {id:makeId(),name,description,priceAdjustment,items};
 }
-function shopTransferData(m){return {name:m.name||"Unnamed merchant",description:m.description||"",items:m.items.filter(i=>i.name.trim()).map(i=>({name:i.name,price:i.price,quantity:i.quantity,description:i.description}))}}
+function shopTransferData(m){const adjustment=cleanHaggle(m.priceAdjustment);return {name:m.name||"Unnamed merchant",description:m.description||"",...(adjustment?{priceAdjustment:adjustment}:{}),items:m.items.filter(i=>i.name.trim()).map(i=>({name:i.name,price:i.price,quantity:i.quantity,description:i.description}))}}
 function importMerchantData(shops,merchant,confirmReplace){
  const key=n=>n.trim().normalize("NFKC").toLowerCase();
  const matches=shops.merchants.filter(m=>key(m.name)===key(merchant.name));
@@ -363,7 +410,7 @@ function runDM(){
  let selectedMerchant=shops.merchants[0]?.id||null,shopSeq=0,shopTimer=null;
  const selectedShop=()=>shops.merchants.find(m=>m.id===selectedMerchant);
  const activeShop=()=>shops.merchants.find(m=>m.id===shops.activeId);
- function publicShop(){const m=activeShop();return m?{name:m.name||"Unnamed merchant",description:m.description,items:m.items.filter(i=>i.name.trim()).map(i=>({id:i.id,name:i.name,description:i.description,price:i.price,quantity:i.quantity}))}:null}
+ function publicShop(){const m=activeShop();return m?{name:m.name||"Unnamed merchant",description:m.description,items:m.items.filter(i=>i.name.trim()).map(i=>({id:i.id,name:i.name,description:i.description,price:haggledPrice(i.price,m.priceAdjustment),quantity:i.quantity}))}:null}
  function persistShops(){try{localStorage.setItem(SHOPKEY,JSON.stringify(shops));$("shopStorageStatus").textContent="Inventory saved in this browser."}catch{$("shopStorageStatus").textContent="Browser storage unavailable. Download a session backup."}}
  function showDMView(view){const shop=view==="shop";$("dmMapBody").classList.toggle("hidden",shop);$("dmShopBody").classList.toggle("hidden",!shop);for(const [id,on] of [["dmMapTab",!shop],["dmShopTab",shop]]){$(id).classList.toggle("active",on);$(id).setAttribute("aria-pressed",String(on))}if(!shop)requestAnimationFrame(fit)}
  $("dmMapTab").onclick=()=>showDMView("map");$("dmShopTab").onclick=()=>showDMView("shop");
@@ -372,6 +419,28 @@ function runDM(){
  function changeShops(immediate=false){persistShops();merchantStatus();if(immediate){publishShop();return}clearTimeout(shopTimer);shopTimer=setTimeout(publishShop,180)}
  function renderMerchantOptions(){const select=$("merchantSelect");select.replaceChildren();for(const m of shops.merchants){const o=el("option","",m.name||"Unnamed merchant");o.value=m.id;select.append(o)}if(!shops.merchants.length){const o=el("option","","No merchants");o.value="";select.append(o)}select.value=selectedMerchant||"";select.disabled=!shops.merchants.length}
  function itemField(labelText,type,value,max,handler){const label=el("label","shop-label",labelText),input=el(type==="textarea"?"textarea":"input");if(type!=="textarea")input.type=type;if(max)input.maxLength=max;if(type==="number"){input.min="0";input.max="999999999";input.step=labelText==="Stock"?"1":"0.01";input.inputMode=labelText==="Stock"?"numeric":"decimal"}input.value=value??"";input.oninput=()=>handler(input.value);label.append(input);return {label,input}}
+ function haggleStatus(message="",error=false){const n=$("haggleMessage");n.className="haggle-message"+(error?" error":"");n.textContent=message}
+ function renderHaggle(){
+  const m=selectedShop(),pct=cleanHaggle(m?.priceAdjustment),current=$("haggleCurrent");
+  $("hagglePercent").value=m?pct:"";$("hagglePercent").disabled=!m;$("haggleApply").disabled=!m;$("haggleReset").disabled=!m||pct===0;
+  current.className="haggle-current"+(pct<0?" discount":pct>0?" markup":"");
+  current.textContent=!m?"No merchant selected":pct===0?"Normal prices":pct<0?Math.abs(pct)+"% discount":"+"+pct+"% markup";
+  document.querySelectorAll("[data-haggle]").forEach(b=>{const on=!!m&&Number(b.dataset.haggle)===pct;b.disabled=!m;b.classList.toggle("active",on);b.setAttribute("aria-pressed",String(on))});
+  haggleStatus();
+ }
+ function applyHaggle(raw){
+  const m=selectedShop();if(!m)return;
+  try{
+   const pct=parseHaggle(raw);m.priceAdjustment=pct;
+   renderHaggle();renderItems();changeShops(true);
+   haggleStatus((pct===0?"Restored original prices.":pct<0?"Applied "+Math.abs(pct)+"% discount.":"Applied +"+pct+"% markup.")+(shops.activeId===m.id?" Player shop updated.":" Saved for when this shop opens."));
+  }catch(e){haggleStatus(e.message||"Invalid adjustment.",true)}
+ }
+ $("haggleApply").onclick=() => applyHaggle($("hagglePercent").value);
+ $("haggleReset").onclick=() => applyHaggle(0);
+ $("hagglePercent").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();applyHaggle($("hagglePercent").value)}};
+ $("hagglePercent").oninput=()=>haggleStatus("Apply to update all prices.");
+ document.querySelectorAll("[data-haggle]").forEach(b=>b.onclick=()=>applyHaggle(Number(b.dataset.haggle)));
  function renderItems(){
   const list=$("merchantItems"),m=selectedShop();list.replaceChildren();
   if(!m){list.append(el("div","shop-empty","Create a merchant to add inventory."));return}
@@ -380,18 +449,21 @@ function runDM(){
    const card=el("article","item-editor"),fields=el("div","item-fields"),actions=el("div","item-actions");
    card.dataset.itemId=i.id;
    const n=itemField("Item name","text",i.name,120,v=>{i.name=v;changeShops()});n.input.placeholder="Item name";
-   const p=itemField("Price (Kernels)","number",i.price,null,v=>{i.price=amount(v);changeShops()});p.input.placeholder="Ask merchant";p.input.onblur=()=>p.input.value=i.price??"";
+   const effective=el("div","haggle-item-price");
+   function updateEffective(){effective.textContent="Player price: "+priceLabel(haggledPrice(i.price,m.priceAdjustment))}
+   updateEffective();
+   const p=itemField("Base price (Kernels)","number",i.price,null,v=>{i.price=amount(v);updateEffective();changeShops()});p.input.placeholder="Ask merchant";p.input.onblur=()=>p.input.value=i.price??"";
    const q=itemField("Stock","number",i.quantity,null,v=>{i.quantity=amount(v,true);updateSell();changeShops()});q.input.placeholder="Untracked";q.input.onblur=()=>q.input.value=i.quantity??"";
    const d=itemField("Player-facing description","textarea",i.description,1500,v=>{i.description=v;changeShops()});d.input.placeholder="Optional details";
    const sell=el("button","","Sell one"),remove=el("button","danger","Remove item");
    function updateSell(){sell.disabled=i.quantity===null||i.quantity===0}
    updateSell();sell.onclick=()=>{if(i.quantity===null||i.quantity===0)return;i.quantity--;q.input.value=i.quantity;updateSell();changeShops(true)};
    remove.onclick=()=>{if(i.name&&!confirm("Remove "+i.name+" from this merchant?"))return;m.items=m.items.filter(x=>x.id!==i.id);renderItems();$("addItem").disabled=m.items.length>=250;changeShops(true)};
-   fields.append(n.label,p.label,q.label);actions.append(sell,remove);card.append(fields,d.label,actions);list.append(card)
+   fields.append(n.label,p.label,q.label);actions.append(sell,remove);card.append(fields,effective,d.label,actions);list.append(card)
   }
  }
  function renderMerchant(){
-  const m=selectedShop();renderMerchantOptions();$("merchantName").value=m?.name||"";$("merchantDescription").value=m?.description||"";$("merchantName").disabled=!m;$("merchantDescription").disabled=!m;$("deleteMerchant").disabled=!m;$("exportShop").disabled=!m;$("addItem").disabled=!m||m.items.length>=250;$("addMerchant").disabled=shops.merchants.length>=60;$("inventoryTitle").textContent=m?(m.name||"Unnamed merchant")+" · Inventory":"Inventory";renderItems();merchantStatus()
+  const m=selectedShop();renderMerchantOptions();$("merchantName").value=m?.name||"";$("merchantDescription").value=m?.description||"";$("merchantName").disabled=!m;$("merchantDescription").disabled=!m;$("deleteMerchant").disabled=!m;$("exportShop").disabled=!m;$("addItem").disabled=!m||m.items.length>=250;$("addMerchant").disabled=shops.merchants.length>=60;$("inventoryTitle").textContent=m?(m.name||"Unnamed merchant")+" · Inventory":"Inventory";renderHaggle();renderItems();merchantStatus()
  }
  $("merchantSelect").onchange=()=>{selectedMerchant=$("merchantSelect").value||null;renderMerchant()};
  $("merchantName").oninput=()=>{const m=selectedShop();if(!m)return;m.name=$("merchantName").value;$("inventoryTitle").textContent=(m.name||"Unnamed merchant")+" · Inventory";const o=$("merchantSelect").selectedOptions[0];if(o)o.textContent=m.name||"Unnamed merchant";changeShops()};
