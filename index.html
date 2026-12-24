@@ -29,6 +29,15 @@ textarea{resize:vertical;min-height:60px}
 .shop-buttons{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .shop-buttons>*{flex:1}
 .shop-publish{display:grid;gap:8px;border-top:1px solid var(--border);padding-top:13px}
+.shop-transfer{border:1px solid var(--border);border-radius:8px;padding:12px;min-width:0;background:#131d15}
+.shop-transfer summary{cursor:pointer;font-weight:600;color:var(--gold);font-size:14px}
+.shop-transfer-content{display:grid;gap:9px;margin-top:12px}
+.shop-transfer textarea,.source-copy-area{font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;min-height:140px}
+.shop-transfer button{white-space:normal}
+.transfer-result{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.transfer-result.success{color:var(--green)}
+.transfer-result.error{color:var(--red)}
+.source-copy-area{width:100%;resize:vertical}
 .shop-state{font-size:12px;color:var(--muted)}
 .shop-state.live{color:var(--green)}
 .shop-card-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -96,6 +105,12 @@ textarea{resize:vertical;min-height:60px}
 <div class="stack"><button id="saveSession">Download session</button><button id="restoreSession">Restore session</button><input type="file" id="sessionFile" accept=".json,application/json" hidden></div>
 <p>Map, fog and shop inventories are saved in this browser when supported. Download a private backup before game night.</p>
 </section>
+<section class="section">
+<h2>Site source</h2>
+<button id="copyHtml">Copy index.html source</button>
+<p id="copyHtmlStatus" role="status">Copy the full page HTML for the GitHub editor. No campaign data is included.</p>
+<textarea class="source-copy-area hidden" id="copyHtmlFallback" aria-label="HTML source for manual copying" readonly rows="8" spellcheck="false"></textarea>
+</section>
 </aside>
 <main class="board-panel">
 <div class="board-header"><strong id="boardTitle">No map loaded</strong><span id="mapDimensions">Upload a map to begin</span></div>
@@ -112,6 +127,16 @@ textarea{resize:vertical;min-height:60px}
 <h2>Merchants</h2>
 <label class="shop-label">Select merchant<select id="merchantSelect"></select></label>
 <div class="shop-buttons"><button id="addMerchant">+ New merchant</button><button id="deleteMerchant" class="danger">Delete merchant</button></div>
+<details class="shop-transfer" id="shopTransfer" open>
+<summary>Import / export shop</summary>
+<div class="shop-transfer-content">
+<label class="shop-label">Paste a complete shop (JSON)<textarea id="shopImportText" spellcheck="false" autocapitalize="off" autocomplete="off" rows="6" placeholder='{"name":"Pest Inn","description":"","items":[{"name":"Scroll","price":10,"quantity":1,"description":"A magical scroll."}]}'></textarea></label>
+<p class="hint">Paste the whole shop from ChatGPT. Existing names require confirmation before replacement.</p>
+<div class="shop-buttons"><button class="primary" id="importShop">Import shop</button><button id="exportShop">Copy selected shop</button></div>
+<button id="clearShopImport">Clear text</button>
+<p id="shopImportStatus" class="transfer-result" role="status" aria-live="polite"></p>
+</div>
+</details>
 <label class="shop-label">Merchant name<input id="merchantName" maxlength="100" placeholder="Merchant name"></label>
 <label class="shop-label">Player-facing description<textarea id="merchantDescription" maxlength="1000" placeholder="Optional description"></textarea></label>
 <div class="shop-publish">
@@ -144,6 +169,8 @@ textarea{resize:vertical;min-height:60px}
 "use strict";
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search), isPlayer=params.get("view")==="player";
+// Capture the untouched page before maps, inventories, room data or status text are loaded.
+const pristineHtml=isPlayer?null:"<!doctype html>\n"+document.documentElement.outerHTML;
 const PLAYER="pestmeester-player", ROOMKEY="pestmeester-room-v1", SHOPKEY="pestmeester-shops-v1";
 const safeStore={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 function makeId(){if(crypto.randomUUID)return crypto.randomUUID();return makeRoom()}
@@ -154,6 +181,54 @@ function amount(v,integer=false){if(v===null||v===undefined||String(v).trim()===
 function cleanItem(v){return {id:txt(v?.id,100)||makeId(),name:txt(v?.name,120),description:txt(v?.description,1500),price:amount(v?.price),quantity:amount(v?.quantity,true)}}
 function cleanMerchant(v){const seen=new Set();return {id:txt(v?.id,100)||makeId(),name:txt(v?.name,100)||"Unnamed merchant",description:txt(v?.description,1000),items:(Array.isArray(v?.items)?v.items.slice(0,250):[]).map(cleanItem).map(i=>{if(seen.has(i.id))i.id=makeId();seen.add(i.id);return i})}}
 function cleanShops(v){if(!v||!Array.isArray(v.merchants))return defaultShops();const seen=new Set(),merchants=v.merchants.slice(0,60).map(cleanMerchant).map(m=>{if(seen.has(m.id))m.id=makeId();seen.add(m.id);return m});return {merchants,activeId:merchants.some(m=>m.id===v.activeId)?v.activeId:null}}
+// Shop transfer deliberately accepts data only, never HTML or executable scripts.
+function parseShopImport(raw){
+ let input=String(raw||"").trim();
+ if(input.length>1000000)throw new Error("Shop text is too large (maximum 1 MB).");
+ // Also accept a JSON code block copied with its surrounding Markdown fences.
+ const fence=input.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);if(fence)input=fence[1];
+ let data;try{data=JSON.parse(input)}catch{throw new Error("Invalid JSON. Copy the entire shop block, including the outer braces.")}
+ if(!data||typeof data!=="object"||Array.isArray(data)||!Array.isArray(data.items))throw new Error('A shop must contain "name" and an "items" array.');
+ if(data.items.length>250)throw new Error("A shop can contain at most 250 items.");
+ function stringField(v,label,max,required=false){
+  if(v===undefined||v===null)v="";
+  if(typeof v!=="string")throw new Error(label+" must be text.");
+  if(required){v=v.trim();if(!v)throw new Error(label+" cannot be blank.")}
+  if(v.length>max)throw new Error(label+" exceeds "+max+" characters.");
+  return v;
+ }
+ function numberField(v,label,integer=false){
+  if(v===undefined||v===null||v==="")return null;
+  if(typeof v!=="number"||!Number.isFinite(v)||v<0||v>999999999||(integer&&!Number.isInteger(v)))throw new Error(label+" must be a nonnegative "+(integer?"whole number":"number")+" or null.");
+  return amount(v,integer);
+ }
+ const name=stringField(data.name,"Shop name",100,true),description=stringField(data.description,"Shop description",1000);
+ const items=data.items.map((item,i)=>{
+  const label="Item "+(i+1);
+  if(!item||typeof item!=="object"||Array.isArray(item))throw new Error(label+" must be an object.");
+  return {id:makeId(),name:stringField(item.name,label+" name",120,true),description:stringField(item.description,label+" description",1500),price:numberField(item.price,label+" price"),quantity:numberField(item.quantity??item.stock,label+" quantity",true)};
+ });
+ return {id:makeId(),name,description,items};
+}
+function shopTransferData(m){return {name:m.name||"Unnamed merchant",description:m.description||"",items:m.items.filter(i=>i.name.trim()).map(i=>({name:i.name,price:i.price,quantity:i.quantity,description:i.description}))}}
+function importMerchantData(shops,merchant,confirmReplace){
+ const key=n=>n.trim().normalize("NFKC").toLowerCase();
+ const matches=shops.merchants.filter(m=>key(m.name)===key(merchant.name));
+ if(matches.length>1)throw new Error("More than one existing shop has this name. Rename duplicates before importing.");
+ const existing=matches[0];let closed=false;
+ if(existing){
+  closed=shops.activeId===existing.id;
+  const question='Replace "'+existing.name+'" and its '+existing.items.length+' existing item(s)?'+(closed?" This will close the shop until you reveal it again.":"");
+  if(!confirmReplace(question))return null;
+  merchant.id=existing.id;
+  shops.merchants[shops.merchants.indexOf(existing)]=merchant;
+  if(closed)shops.activeId=null;
+ }else{
+  if(shops.merchants.length>=60)throw new Error("The 60-merchant limit has been reached.");
+  shops.merchants.push(merchant);
+ }
+ return {merchant,replaced:!!existing,closed};
+}
 function priceLabel(v){return v===null?"Ask merchant":new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(v)+" Kernel"+(v===1?"":"s")}
 function el(tag,name,text){const n=document.createElement(tag);if(name)n.className=name;if(text!==undefined)n.textContent=text;return n}
 function makeRoom(){const arr=new Uint8Array(16);crypto.getRandomValues(arr);return "pest-"+Array.from(arr,v=>v.toString(16).padStart(2,"0")).join("")}
@@ -316,7 +391,7 @@ function runDM(){
   }
  }
  function renderMerchant(){
-  const m=selectedShop();renderMerchantOptions();$("merchantName").value=m?.name||"";$("merchantDescription").value=m?.description||"";$("merchantName").disabled=!m;$("merchantDescription").disabled=!m;$("deleteMerchant").disabled=!m;$("addItem").disabled=!m||m.items.length>=250;$("addMerchant").disabled=shops.merchants.length>=60;$("inventoryTitle").textContent=m?(m.name||"Unnamed merchant")+" · Inventory":"Inventory";renderItems();merchantStatus()
+  const m=selectedShop();renderMerchantOptions();$("merchantName").value=m?.name||"";$("merchantDescription").value=m?.description||"";$("merchantName").disabled=!m;$("merchantDescription").disabled=!m;$("deleteMerchant").disabled=!m;$("exportShop").disabled=!m;$("addItem").disabled=!m||m.items.length>=250;$("addMerchant").disabled=shops.merchants.length>=60;$("inventoryTitle").textContent=m?(m.name||"Unnamed merchant")+" · Inventory":"Inventory";renderItems();merchantStatus()
  }
  $("merchantSelect").onchange=()=>{selectedMerchant=$("merchantSelect").value||null;renderMerchant()};
  $("merchantName").oninput=()=>{const m=selectedShop();if(!m)return;m.name=$("merchantName").value;$("inventoryTitle").textContent=(m.name||"Unnamed merchant")+" · Inventory";const o=$("merchantSelect").selectedOptions[0];if(o)o.textContent=m.name||"Unnamed merchant";changeShops()};
@@ -328,6 +403,33 @@ function runDM(){
  $("revealShop").onclick=()=>{const m=selectedShop();if(m){shops.activeId=m.id;changeShops(true)}};
  $("closeShop").onclick=()=>{shops.activeId=null;changeShops(true)};
  $("shopSaveSession").onclick=()=>$("saveSession").click();
+ function transferStatus(message,state=""){const n=$("shopImportStatus");n.className="transfer-result"+(state?" "+state:"");n.textContent=message}
+ $("clearShopImport").onclick=()=>{$("shopImportText").value="";transferStatus("");$("shopImportText").focus()};
+ $("shopImportText").oninput=()=>transferStatus("");
+ $("importShop").onclick=()=>{
+  try{
+   const candidate=parseShopImport($("shopImportText").value);
+   const result=importMerchantData(shops,candidate,message=>confirm(message));
+   if(!result){transferStatus("Import cancelled. No inventory changed.");return}
+   selectedMerchant=result.merchant.id;renderMerchant();changeShops(true);
+   transferStatus((result.replaced?"Updated ":"Imported ")+result.merchant.name+" · "+result.merchant.items.length+" item(s). Reveal when ready.","success");
+  }catch(e){transferStatus(e.message||"Could not import shop.","error")}
+ };
+ $("exportShop").onclick=async()=>{
+  const m=selectedShop();if(!m)return;
+  const code=JSON.stringify(shopTransferData(m),null,2),box=$("shopImportText");
+  // Keep the text selectable as a fallback for browsers that block clipboard writes.
+  if(box.value.trim()&&box.value!==code&&!confirm("Replace the text in the import box with this shop?"))return;
+  box.value=code;
+  try{await copyText(code);transferStatus("Copied "+m.name+". Paste it into ChatGPT or another Pestmeester session.","success")}
+  catch{box.focus();box.select();transferStatus("Select and copy the shop text manually.")}
+ };
+ $("copyHtml").onclick=async()=>{
+  const box=$("copyHtmlFallback"),notice=$("copyHtmlStatus");
+  try{await copyText(pristineHtml);box.classList.add("hidden");notice.textContent="Full HTML copied. Paste it into the GitHub index.html editor."}
+  catch{box.value=pristineHtml;box.classList.remove("hidden");box.focus();box.select();notice.textContent="Clipboard permission unavailable. Copy the selected HTML below."}
+ };
+
 
  const hostTag=makeRoom();
  function controls(){document.querySelectorAll("[data-map]").forEach(e=>e.disabled=!loaded);$("undo").disabled=!undos.length;$("redo").disabled=!redos.length}
