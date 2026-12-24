@@ -171,7 +171,7 @@ function waitForPeer(){return new Promise((resolve,reject)=>{let tries=0;const r
 if(isPlayer){runPlayer()}else{runDM()}
 function runPlayer(){
  $("dm").classList.add("hidden");$("player").classList.add("active");document.title="Pestmeester • Player Map";
- let peer=null,conn=null,timer=null,received=false,retries=0,localReceived=false,lastSeq=-1,lastHost="",lastShopSeq=-1,shopOpen=false,playerView="map";
+ let peer=null,conn=null,timer=null,deadline=null,stableTimer=null,syncTimer=null,attempt=0,received=false,retries=0,localReceived=false,lastSeq=-1,lastHost="",lastShopSeq=-1,shopOpen=false,playerView="map";
  function showPlayerView(view){playerView=view==="shop"&&shopOpen?"shop":"map";$("playerMapBody").classList.toggle("hidden",playerView!=="map");$("playerShopBody").classList.toggle("hidden",playerView!=="shop");for(const [id,on] of [["playerMapTab",playerView==="map"],["playerShopTab",playerView==="shop"]]){$(id).classList.toggle("active",on);$(id).setAttribute("aria-pressed",String(on))}}
  $("playerMapTab").onclick=()=>showPlayerView("map");$("playerShopTab").onclick=()=>showPlayerView("shop");
  function renderPlayerShop(shop){
@@ -191,7 +191,7 @@ function runPlayer(){
   if(!acceptable(m)||!["frame","shop"].includes(m.type))return;
   if(typeof m.host==="string"&&m.host!==lastHost){lastHost=m.host;lastSeq=-1;lastShopSeq=-1;renderPlayerShop(null)}
   received=true;
-  if(via==="local"||via==="window"){localReceived=true;if(peer){peer.destroy();peer=null;conn=null}clearTimeout(timer)}
+  if(via==="local"||via==="window"){if(!localReceived){localReceived=true;clearTimeout(timer);timer=null;releasePeer()}}
   acceptShop(m);
   if(m.type!=="frame")return;
   if(Number.isFinite(m.seq)&&m.seq<lastSeq)return;
@@ -204,23 +204,78 @@ function runPlayer(){
  if(bc)bc.onmessage=e=>draw(e.data,"local");
  window.addEventListener("message",e=>{if(e.source===window.opener&&(origin==="*"||e.origin===origin))draw(e.data,"window")});
  function requestLocal(){if(bc)bc.postMessage(msg("request"));try{window.opener?.postMessage(msg("request"),origin)}catch{}}
- function schedule(){if(localReceived)return;clearTimeout(timer);timer=setTimeout(connect,Math.min(6500,1800+retries*500))}
- async function connect(){
-  if(!validRoom){setPlayer("Invalid player link. Ask the DM for a new link.");return}
-  if(localReceived)return;
-  requestLocal(); if(peer){peer.destroy();peer=null}
-  try{await waitForPeer();if(localReceived)return;
-   const p=new Peer();peer=p;
-   p.on("open",()=>{if(peer!==p||localReceived)return;conn=p.connect(room,{reliable:true});const c=conn;
-    c.on("open",()=>{retries=0;setPlayer("Connected · waiting for map");c.send(msg("request"))});
-    c.on("data",m=>draw(m,"peer"));
-    c.on("close",()=>{if(peer===p&&!localReceived){setPlayer("DM disconnected. Reconnecting…");retries++;schedule()}});
-    c.on("error",()=>{if(peer===p&&!localReceived){retries++;schedule()}});
-   });
-   p.on("error",()=>{if(peer===p&&!localReceived){setPlayer(received?"Connection interrupted. Reconnecting…":"Waiting for the DM to start live sharing…");retries++;schedule()}});
-  }catch(e){setPlayer("Live connection unavailable. "+e.message);retries++;schedule()}
+ // Detach an old attempt before closing it: PeerJS can emit close/error
+ // synchronously from destroy(), and stale callbacks must never restart a live peer.
+ function releasePeer(){
+  attempt++;
+  clearTimeout(deadline);deadline=null;
+  clearTimeout(stableTimer);stableTimer=null;
+  clearTimeout(syncTimer);syncTimer=null;
+  const oldConn=conn,oldPeer=peer;conn=null;peer=null;
+  try{oldConn?.close()}catch{}
+  try{oldPeer?.destroy()}catch{}
  }
- $("reconnect").onclick=()=>{localReceived=false;retries=0;requestLocal();clearTimeout(timer);timer=setTimeout(connect,400)};
+ function retry(reason){
+  if(localReceived)return;
+  clearTimeout(timer);releasePeer();
+  const delay=Math.min(30000,3000*2**Math.min(retries++,4));
+  setPlayer(reason+" · retrying in "+Math.ceil(delay/1000)+"s");
+  timer=setTimeout(connect,delay);
+ }
+ async function connect(){
+  clearTimeout(timer);timer=null;
+  if(!validRoom){setPlayer("Invalid player link. Ask the DM for a new link.");return}
+  if(localReceived||conn?.open)return;
+  releasePeer();const id=attempt;
+  requestLocal();
+  try{
+   await waitForPeer();if(localReceived||id!==attempt)return;
+   const p=new Peer();peer=p;
+   const current=()=>id===attempt&&peer===p&&!localReceived;
+   // Time out only an incomplete handshake, not an idle or established map.
+   deadline=setTimeout(()=>{if(current()&&!conn?.open)retry("Could not reach the DM")},25000);
+   p.on("open",()=>{
+    if(!current()||conn)return;
+    let c;
+    try{c=p.connect(room,{reliable:true});conn=c}catch{retry("Could not reach the DM");return}
+    let gotFrame=false;
+    const active=()=>current()&&conn===c;
+    c.on("open",()=>{
+     if(!active())return;
+     clearTimeout(timer);timer=null;
+     clearTimeout(deadline);deadline=null;
+     setPlayer("Connected · syncing map…");
+     // The DM sends a snapshot on open. Request another only if it has not arrived.
+     syncTimer=setTimeout(()=>{
+      if(active()&&c.open&&!gotFrame){try{c.send(msg("request"))}catch{}}
+     },3000);
+     // Repeated short-lived connections should back off too. Reset only after stability.
+     stableTimer=setTimeout(()=>{if(active()&&c.open)retries=0},20000);
+    });
+    c.on("data",m=>{
+     if(!active())return;
+     if(acceptable(m)&&m.type==="frame"){gotFrame=true;clearTimeout(syncTimer);syncTimer=null}
+     draw(m,"peer");
+    });
+    c.on("close",()=>{if(active())retry("DM connection lost")});
+    c.on("error",()=>{if(active()&&!c.open)retry("DM connection interrupted")});
+   });
+   // Signaling can temporarily go offline without breaking a WebRTC data channel.
+   // Keep the data channel alive unless it actually closes.
+   p.on("disconnected",()=>{if(current()&&!conn?.open)retry("Live signaling disconnected")});
+   p.on("error",e=>{
+    if(!current())return;
+    if(conn?.open&&!p.destroyed)return;
+    retry(e?.type==="peer-unavailable"?"Waiting for the DM to start live sharing":received?"Connection interrupted":"Could not connect to the DM");
+   });
+   p.on("close",()=>{if(current())retry("Live connection closed")});
+  }catch(e){if(id===attempt&&!localReceived)retry("Live connection unavailable")}
+ }
+ $("reconnect").onclick=()=>{
+  localReceived=false;retries=0;clearTimeout(timer);releasePeer();
+  setPlayer("Connecting to the DM…");requestLocal();
+  timer=setTimeout(connect,500);
+ };
  $("fullscreen").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $("player").requestFullscreen()}catch{setPlayer("Fullscreen not available in this browser.")}};
  requestLocal();timer=setTimeout(connect,650);
  return;
