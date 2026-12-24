@@ -10,12 +10,65 @@
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input{font:inherit}button{background:var(--panel2);color:var(--text);border:1px solid var(--border);border-radius:7px;padding:10px 12px;cursor:pointer;font-weight:600;white-space:nowrap}button:hover:not(:disabled){background:#2c4031;border-color:#849b82}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}button:disabled{opacity:.42;cursor:not-allowed}button.primary{background:var(--gold);color:#211b12;border-color:var(--gold)}button.primary:hover:not(:disabled){background:#e8c986;color:#211b12}button.active{background:#355340;color:#e7ffed;border-color:#8db89a}button.danger{color:var(--red)}h1,h2,p{margin:0}h2{font-size:13px;letter-spacing:.045em;text-transform:uppercase;color:var(--gold)}.shell{height:100dvh;display:flex;flex-direction:column;min-height:0}.top{height:auto;min-height:64px;display:flex;align-items:center;justify-content:space-between;padding:12px 20px;gap:12px;border-bottom:1px solid var(--border);background:#151e18}.brand{display:flex;align-items:center;gap:12px;min-width:0}.crest{border:1px solid #8e784c;width:35px;height:35px;border-radius:50%;display:grid;place-items:center;color:var(--gold);font-size:20px;flex:none}.brand h1{font:700 22px/1.1 Georgia,serif;color:var(--gold)}.brand small{color:var(--muted);font-size:12px}.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.body{display:grid;grid-template-columns:280px minmax(0,1fr);flex:1;min-height:0}.sidebar{overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:18px;background:var(--panel);border-right:1px solid var(--border)}.section{display:flex;flex-direction:column;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--border)}.section:last-child{border:0;padding-bottom:0}.section p,.hint{color:var(--muted);font-size:12px}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.stack{display:flex;flex-direction:column;gap:8px}.field{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.field output{font-variant-numeric:tabular-nums;color:var(--text)}input[type=range]{accent-color:var(--gold);width:100%;margin:2px 0}input[hidden]{display:none}.board-panel{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;background:#0e1310}.board-header{min-height:48px;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);gap:12px;color:var(--muted);font-size:12px}.board-header strong{color:var(--text);font-size:13px}.board-stage{position:relative;flex:1;min-height:0;overflow:hidden;display:grid;place-items:center;padding:18px;background-color:#101610;background-image:radial-gradient(#28362b .6px,transparent .6px);background-size:20px 20px}.canvas-wrap{position:relative;max-width:100%;max-height:100%;display:none;line-height:0;box-shadow:0 12px 45px #0008;border:1px solid #455342;background:#060906}.canvas-wrap.show{display:block}canvas{display:block;max-width:100%;max-height:100%;touch-action:none;cursor:none}.brush-ring{position:absolute;border:1.5px solid #fff6d3;box-shadow:0 0 0 1px #000a;pointer-events:none;border-radius:50%;display:none;transform:translate(-50%,-50%)}.empty{padding:28px;max-width:390px;text-align:center;color:var(--muted);display:grid;gap:14px}.empty h2{font:700 27px Georgia,serif;text-transform:none;color:var(--text);letter-spacing:0}.empty .symbol{font-size:44px;color:var(--gold)}.empty button{justify-self:center}.status-bar{padding:10px 20px;border-top:1px solid var(--border);color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;min-height:40px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#9aaba0;margin-right:6px}.dot.live{background:#82d194}.notice{font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}.live-count{color:var(--green);font-size:12px}.player{display:none;flex-direction:column;height:100dvh;background:#050706;color:var(--text)}.player.active{display:flex}.player-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 18px;background:#111a13;border-bottom:1px solid #2c3c2e;flex-wrap:wrap}.player-top h1{font:700 20px Georgia,serif;color:var(--gold)}.player-top .notice{font-size:13px}.player-frame{display:grid;place-items:center;flex:1;min-height:0;overflow:hidden;padding:8px}.player-frame img{width:100%;height:100%;object-fit:contain;display:none}.player-frame img.ready{display:block}.player-wait{max-width:340px;text-align:center;color:#abb9ad;display:grid;gap:14px;padding:20px}.player-wait h2{font:700 25px Georgia,serif;text-transform:none;letter-spacing:0;color:var(--gold)}.player:fullscreen .player-top{display:none}.player:fullscreen .player-frame{padding:0}.hidden{display:none!important}.key{font-size:11px;padding:1px 4px;border:1px solid var(--border);border-radius:4px;color:var(--muted)}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 @media(max-width:760px){.shell{height:auto;min-height:100dvh}.body{display:flex;flex-direction:column}.sidebar{order:2;overflow:visible;border-right:0;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:14px;gap:14px}.sidebar button{white-space:normal}.board-panel{height:65vh;min-height:300px;order:1}.top{align-items:flex-start;padding:12px}.top-actions button{padding:8px;font-size:12px}.brand h1{font-size:19px}.board-stage{padding:6px}.board-header,.status-bar{padding-left:12px;padding-right:12px}.status-bar{flex-wrap:wrap}.player-top{padding:8px}.player-top button{padding:6px 9px}}
 @media(max-width:430px){.sidebar{grid-template-columns:1fr}.brand small{display:none}.top-actions{justify-content:flex-end}.crest{display:none}}
+
+/* Merchant tools follow the existing map's dark green and gold theme. */
+button,input,select,textarea{font:inherit}
+select,input:not([type=range]):not([type=file]),textarea{color:var(--text);background:#101a13;border:1px solid var(--border);border-radius:7px;padding:9px 10px;min-width:0;width:100%}
+select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+textarea{resize:vertical;min-height:60px}
+.view-tabs{display:flex;flex-shrink:0;align-items:center;gap:8px;padding:8px 18px;border-bottom:1px solid var(--border);background:#151e18}
+.view-tabs button{padding:8px 17px;min-height:38px}
+.view-tabs button.active{background:#355340;color:#e7ffed;border-color:#8db89a}
+.view-tabs .tab-status{margin-left:auto;text-align:right;color:var(--muted);font-size:12px}
+.shop-workspace{flex:1;min-height:0;overflow:auto;padding:22px;background:#101710}
+.shop-layout{display:grid;grid-template-columns:minmax(230px,295px) minmax(0,1fr);gap:18px;max-width:1220px;margin:auto;align-items:start}
+.shop-card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:13px;min-width:0}
+.shop-card h2{font-size:14px}
+.shop-label{display:grid;gap:5px;font-size:12px;color:var(--muted)}
+.shop-label input,.shop-label select,.shop-label textarea{font-size:14px;color:var(--text)}
+.shop-buttons{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.shop-buttons>*{flex:1}
+.shop-publish{display:grid;gap:8px;border-top:1px solid var(--border);padding-top:13px}
+.shop-state{font-size:12px;color:var(--muted)}
+.shop-state.live{color:var(--green)}
+.shop-card-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.shop-card-header h2{text-transform:none;letter-spacing:0;font:700 20px Georgia,serif}
+.shop-card-header button{flex:none}
+.shop-items{display:grid;gap:10px}
+.item-editor{display:grid;gap:10px;background:#131d15;border:1px solid var(--border);border-radius:8px;padding:12px}
+.item-fields{display:grid;grid-template-columns:minmax(120px,2fr) minmax(75px,1fr) minmax(75px,1fr);gap:9px}
+.item-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}
+.item-actions button{font-size:12px;padding:7px 10px}
+.shop-empty{padding:22px 12px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:8px}
+.player-top{flex-shrink:0}
+.player-frame{position:relative;min-width:0}
+.player-frame img.ready{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain}
+.player:fullscreen .player-frame img.ready{inset:0;width:100%;height:100%}
+.player-tabs{padding:6px 12px;background:#101912}
+.player-tabs button{min-height:40px}
+.player-shop{flex:1;min-height:0;overflow:auto;padding:22px 16px;background:#0d160f}
+.player-shop-inner{max-width:760px;margin:0 auto;display:grid;gap:16px}
+.player-shop-header{border-bottom:1px solid #35443a;padding-bottom:16px;display:grid;gap:8px}
+.player-shop-header h2{font:700 clamp(24px,5vw,34px)/1.15 Georgia,serif;color:var(--gold);text-transform:none;letter-spacing:0;overflow-wrap:anywhere}
+.player-shop-header p,.player-item p{color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.player-item-list{display:grid;gap:10px}
+.player-item{background:var(--panel);border:1px solid var(--border);border-radius:9px;padding:15px;display:grid;gap:8px}
+.player-item-heading{display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+.player-item-heading h3{margin:0;font-size:17px;overflow-wrap:anywhere}
+.item-price{font-weight:700;color:var(--gold);text-align:right;flex-shrink:0;font-variant-numeric:tabular-nums}
+.item-price small{font-weight:500;color:var(--muted);font-size:11px}
+.item-stock{font-size:12px;color:var(--green)}
+.item-stock.sold{color:var(--red)}
+.player-item.sold-out{border-color:#44382e}
+@media(max-width:760px){.view-tabs{padding:8px 12px}.shop-workspace{padding:12px;overflow:visible}.shop-layout{grid-template-columns:1fr}.shop-card{padding:14px}.player-shop{padding:16px 12px}.item-fields{grid-template-columns:1fr 1fr}.item-fields .shop-label:first-child{grid-column:1/-1}}
+@media(max-width:430px){.view-tabs .tab-status{max-width:47%;font-size:11px}.player-top .row{flex:none}.player-item-heading h3{font-size:16px}.shop-buttons button{white-space:normal}}
 </style>
 </head>
 <body>
 <div id="dm" class="shell">
 <header class="top"><div class="brand"><div class="crest" aria-hidden="true">✦</div><div><h1>Pestmeester</h1><small>Dungeon Master map</small></div></div><div class="top-actions"><button id="openDisplay">Open player screen ↗</button><button class="primary" id="shareLink">Share player link</button></div></header>
-<div class="body">
+<nav class="view-tabs" aria-label="Dungeon Master views"><button id="dmMapTab" class="active" aria-pressed="true">Map</button><button id="dmShopTab" aria-pressed="false">Shops</button><span id="dmTabShopStatus" class="tab-status" aria-live="polite">No shop open</span></nav>
+<div class="body" id="dmMapBody">
 <aside class="sidebar">
 <section class="section">
 <h2>Map</h2>
@@ -40,8 +93,8 @@
 </section>
 <section class="section">
 <h2>Session backup</h2>
-<div class="stack"><button id="saveSession" data-map>Download session</button><button id="restoreSession">Restore session</button><input type="file" id="sessionFile" accept=".json,application/json" hidden></div>
-<p>Map and fog are saved in this browser when supported. Download a backup before game night.</p>
+<div class="stack"><button id="saveSession">Download session</button><button id="restoreSession">Restore session</button><input type="file" id="sessionFile" accept=".json,application/json" hidden></div>
+<p>Map, fog and shop inventories are saved in this browser when supported. Download a private backup before game night.</p>
 </section>
 </aside>
 <main class="board-panel">
@@ -53,18 +106,56 @@
 <footer class="status-bar"><span id="status" role="status">No map selected</span><span>Shortcuts: <span class="key">R</span> reveal &nbsp;<span class="key">H</span> re-hide &nbsp;<span class="key">Ctrl Z</span> undo</span></footer>
 </main>
 </div>
+<main class="shop-workspace hidden" id="dmShopBody">
+<div class="shop-layout">
+<section class="shop-card" aria-label="Merchant controls">
+<h2>Merchants</h2>
+<label class="shop-label">Select merchant<select id="merchantSelect"></select></label>
+<div class="shop-buttons"><button id="addMerchant">+ New merchant</button><button id="deleteMerchant" class="danger">Delete merchant</button></div>
+<label class="shop-label">Merchant name<input id="merchantName" maxlength="100" placeholder="Merchant name"></label>
+<label class="shop-label">Player-facing description<textarea id="merchantDescription" maxlength="1000" placeholder="Optional description"></textarea></label>
+<div class="shop-publish">
+<button id="revealShop" class="primary">Reveal shop to players</button>
+<button id="closeShop">Close current player shop</button>
+<p id="shopVisibilityStatus" class="shop-state" role="status">No shop open.</p>
+</div>
+<p class="hint">Only the open merchant is sent to players. They can browse without leaving the game or making purchases here.</p>
+</section>
+<section class="shop-card" aria-label="Merchant inventory">
+<div class="shop-card-header"><h2 id="inventoryTitle">Inventory</h2><button id="addItem" class="primary">+ Add item</button></div>
+<p class="hint">Edit prices in Kernels and stock quantities. Blank price means “Ask merchant”; blank stock means untracked. Use Sell one after a roleplay purchase.</p>
+<div id="merchantItems" class="shop-items"></div>
+<div class="shop-buttons"><button id="shopSaveSession">Download session backup</button></div>
+<p id="shopStorageStatus" class="hint" role="status"></p>
+</section>
+</div>
+</main>
 </div>
 <div id="player" class="player">
 <header class="player-top"><div><h1>Pestmeester</h1><span id="playerStatus" class="notice" role="status">Waiting for the DM…</span></div><div class="row"><button id="reconnect">Reconnect</button><button id="fullscreen">Fullscreen</button></div></header>
-<main class="player-frame"><div class="player-wait" id="playerWait"><h2>The world is still hidden.</h2><p>Waiting for your Dungeon Master to reveal the map.</p></div><img id="playerImage" alt="Revealed game map"></main>
+<nav id="playerTabs" class="view-tabs player-tabs hidden" aria-label="Player views"><button id="playerMapTab" class="active" aria-pressed="true">Map</button><button id="playerShopTab" aria-pressed="false">Shop</button><span id="playerShopNotice" class="tab-status"></span></nav>
+<main id="playerMapBody" class="player-frame"><div class="player-wait" id="playerWait"><h2>The world is still hidden.</h2><p>Waiting for your Dungeon Master to reveal the map.</p></div><img id="playerImage" alt="Revealed game map"></main>
+<section class="player-shop hidden" id="playerShopBody" aria-label="Merchant shop">
+<div class="player-shop-inner"><header class="player-shop-header"><h2 id="playerShopName"></h2><p id="playerShopDescription" class="hidden"></p></header><div id="playerItemList" class="player-item-list"></div></div>
+</section>
 </div>
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js" defer></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search), isPlayer=params.get("view")==="player";
-const PLAYER="pestmeester-player", ROOMKEY="pestmeester-room-v1";
+const PLAYER="pestmeester-player", ROOMKEY="pestmeester-room-v1", SHOPKEY="pestmeester-shops-v1";
 const safeStore={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+function makeId(){if(crypto.randomUUID)return crypto.randomUUID();return makeRoom()}
+function newMerchant(name="New merchant"){return {id:makeId(),name,description:"",items:[]}}
+function defaultShops(){return {merchants:[newMerchant("General Merchant"),newMerchant("Ringrold's Market"),newMerchant("We Buy Gold")],activeId:null}}
+function txt(v,max){return typeof v==="string"?v.slice(0,max):""}
+function amount(v,integer=false){if(v===null||v===undefined||String(v).trim()==="")return null;const n=Number(v);if(!Number.isFinite(n)||n<0)return null;return Math.min(999999999,integer?Math.floor(n):Math.round(n*100)/100)}
+function cleanItem(v){return {id:txt(v?.id,100)||makeId(),name:txt(v?.name,120),description:txt(v?.description,1500),price:amount(v?.price),quantity:amount(v?.quantity,true)}}
+function cleanMerchant(v){const seen=new Set();return {id:txt(v?.id,100)||makeId(),name:txt(v?.name,100)||"Unnamed merchant",description:txt(v?.description,1000),items:(Array.isArray(v?.items)?v.items.slice(0,250):[]).map(cleanItem).map(i=>{if(seen.has(i.id))i.id=makeId();seen.add(i.id);return i})}}
+function cleanShops(v){if(!v||!Array.isArray(v.merchants))return defaultShops();const seen=new Set(),merchants=v.merchants.slice(0,60).map(cleanMerchant).map(m=>{if(seen.has(m.id))m.id=makeId();seen.add(m.id);return m});return {merchants,activeId:merchants.some(m=>m.id===v.activeId)?v.activeId:null}}
+function priceLabel(v){return v===null?"Ask merchant":new Intl.NumberFormat(undefined,{maximumFractionDigits:2}).format(v)+" Kernel"+(v===1?"":"s")}
+function el(tag,name,text){const n=document.createElement(tag);if(name)n.className=name;if(text!==undefined)n.textContent=text;return n}
 function makeRoom(){const arr=new Uint8Array(16);crypto.getRandomValues(arr);return "pest-"+Array.from(arr,v=>v.toString(16).padStart(2,"0")).join("")}
 let room=isPlayer?(params.get("room")||""):(safeStore.get(ROOMKEY)||makeRoom());
 if(!isPlayer)safeStore.set(ROOMKEY,room);
@@ -80,15 +171,31 @@ function waitForPeer(){return new Promise((resolve,reject)=>{let tries=0;const r
 if(isPlayer){runPlayer()}else{runDM()}
 function runPlayer(){
  $("dm").classList.add("hidden");$("player").classList.add("active");document.title="Pestmeester • Player Map";
- let peer=null,conn=null,timer=null,received=false,retries=0,localReceived=false,lastSeq=-1,lastHost="";
+ let peer=null,conn=null,timer=null,received=false,retries=0,localReceived=false,lastSeq=-1,lastHost="",lastShopSeq=-1,shopOpen=false,playerView="map";
+ function showPlayerView(view){playerView=view==="shop"&&shopOpen?"shop":"map";$("playerMapBody").classList.toggle("hidden",playerView!=="map");$("playerShopBody").classList.toggle("hidden",playerView!=="shop");for(const [id,on] of [["playerMapTab",playerView==="map"],["playerShopTab",playerView==="shop"]]){$(id).classList.toggle("active",on);$(id).setAttribute("aria-pressed",String(on))}}
+ $("playerMapTab").onclick=()=>showPlayerView("map");$("playerShopTab").onclick=()=>showPlayerView("shop");
+ function renderPlayerShop(shop){
+  const activeWasShop=document.activeElement===$("playerShopTab");
+  shopOpen=!!(shop&&typeof shop.name==="string"&&Array.isArray(shop.items));$("playerTabs").classList.toggle("hidden",!shopOpen);
+  if(!shopOpen){showPlayerView("map");$("playerShopName").textContent="";$("playerShopDescription").textContent="";$("playerItemList").replaceChildren();$("playerShopNotice").textContent="";if(activeWasShop)$("reconnect").focus();return}
+  $("playerShopNotice").textContent="Merchant available";$("playerShopName").textContent=shop.name||"Merchant";$("playerShopDescription").textContent=txt(shop.description,1000);$("playerShopDescription").classList.toggle("hidden",!shop.description);
+  const list=$("playerItemList");list.replaceChildren();
+  const items=shop.items.slice(0,250).map(cleanItem).filter(i=>i.name.trim());
+  if(!items.length){list.append(el("div","shop-empty","Ask the merchant about available goods or services."));return}
+  for(const i of items){const sold=i.quantity===0,card=el("article","player-item"+(sold?" sold-out":"")),head=el("div","player-item-heading");head.append(el("h3","",i.name),el("div","item-price",priceLabel(i.price)));card.append(head);if(i.description)card.append(el("p","",i.description));if(i.quantity!==null)card.append(el("div","item-stock"+(sold?" sold":""),sold?"Sold out":i.quantity+" in stock"));list.append(card)}
+ }
+ function acceptShop(m){if(!Number.isFinite(m.shopSeq)||m.shopSeq<=lastShopSeq)return;lastShopSeq=m.shopSeq;renderPlayerShop(m.shop)}
+
  function setPlayer(text){$("playerStatus").textContent=text}
  function draw(m,via){
-  if(!acceptable(m)||m.type!=="frame")return;
-  if(typeof m.host==="string"&&m.host!==lastHost){lastHost=m.host;lastSeq=-1}
-  if(Number.isFinite(m.seq)&&m.seq<lastSeq)return;
-  lastSeq=m.seq??lastSeq;
+  if(!acceptable(m)||!["frame","shop"].includes(m.type))return;
+  if(typeof m.host==="string"&&m.host!==lastHost){lastHost=m.host;lastSeq=-1;lastShopSeq=-1;renderPlayerShop(null)}
   received=true;
   if(via==="local"||via==="window"){localReceived=true;if(peer){peer.destroy();peer=null;conn=null}clearTimeout(timer)}
+  acceptShop(m);
+  if(m.type!=="frame")return;
+  if(Number.isFinite(m.seq)&&m.seq<lastSeq)return;
+  lastSeq=m.seq??lastSeq;
   if(m.image&&typeof m.image==="string"&&m.image.startsWith("data:image/")){
    $("playerImage").src=m.image;$("playerImage").classList.add("ready");$("playerWait").classList.add("hidden");
    setPlayer("Live map · "+(via==="peer"?"connected":"shared screen"));
@@ -122,16 +229,63 @@ function runDM(){
  const cv=$("mapCanvas"),ctx=cv.getContext("2d"),map=document.createElement("canvas"),mask=document.createElement("canvas"),out=document.createElement("canvas");
  const mc=map.getContext("2d"),fc=mask.getContext("2d",{willReadFrequently:true}),oc=out.getContext("2d");
  let loaded=false,name="",mode="reveal",drawing=false,prev=null,undos=[],redos=[],winList=[],hostPeer=null,connections=new Set(),sequence=0,lastFrame=null,saveTimer=null,renderTimer=null,dbPromise=null;
+ let shops;try{shops=cleanShops(JSON.parse(safeStore.get(SHOPKEY)||"null"))}catch{shops=defaultShops()}
+ let selectedMerchant=shops.merchants[0]?.id||null,shopSeq=0,shopTimer=null;
+ const selectedShop=()=>shops.merchants.find(m=>m.id===selectedMerchant);
+ const activeShop=()=>shops.merchants.find(m=>m.id===shops.activeId);
+ function publicShop(){const m=activeShop();return m?{name:m.name||"Unnamed merchant",description:m.description,items:m.items.filter(i=>i.name.trim()).map(i=>({id:i.id,name:i.name,description:i.description,price:i.price,quantity:i.quantity}))}:null}
+ function persistShops(){try{localStorage.setItem(SHOPKEY,JSON.stringify(shops));$("shopStorageStatus").textContent="Inventory saved in this browser."}catch{$("shopStorageStatus").textContent="Browser storage unavailable. Download a session backup."}}
+ function showDMView(view){const shop=view==="shop";$("dmMapBody").classList.toggle("hidden",shop);$("dmShopBody").classList.toggle("hidden",!shop);for(const [id,on] of [["dmMapTab",!shop],["dmShopTab",shop]]){$(id).classList.toggle("active",on);$(id).setAttribute("aria-pressed",String(on))}if(!shop)requestAnimationFrame(fit)}
+ $("dmMapTab").onclick=()=>showDMView("map");$("dmShopTab").onclick=()=>showDMView("shop");
+ function merchantStatus(){const a=activeShop(),m=selectedShop();$("dmTabShopStatus").textContent=a?"Open: "+(a.name||"Unnamed merchant"):"No shop open";$("shopVisibilityStatus").textContent=a?"Players can browse "+(a.name||"Unnamed merchant")+".":"No shop open.";$("shopVisibilityStatus").classList.toggle("live",!!a);$("revealShop").disabled=!m||a?.id===m.id;$("revealShop").textContent=a?.id===m?.id&&m?"Shop is visible":a?"Switch player shop":"Reveal shop to players";$("closeShop").disabled=!a}
+ function publishShop(){clearTimeout(shopTimer);shopTimer=null;shopSeq++;broadcast(msg("shop",{host:hostTag,shopSeq,shop:publicShop()}))}
+ function changeShops(immediate=false){persistShops();merchantStatus();if(immediate){publishShop();return}clearTimeout(shopTimer);shopTimer=setTimeout(publishShop,180)}
+ function renderMerchantOptions(){const select=$("merchantSelect");select.replaceChildren();for(const m of shops.merchants){const o=el("option","",m.name||"Unnamed merchant");o.value=m.id;select.append(o)}if(!shops.merchants.length){const o=el("option","","No merchants");o.value="";select.append(o)}select.value=selectedMerchant||"";select.disabled=!shops.merchants.length}
+ function itemField(labelText,type,value,max,handler){const label=el("label","shop-label",labelText),input=el(type==="textarea"?"textarea":"input");if(type!=="textarea")input.type=type;if(max)input.maxLength=max;if(type==="number"){input.min="0";input.max="999999999";input.step=labelText==="Stock"?"1":"0.01";input.inputMode=labelText==="Stock"?"numeric":"decimal"}input.value=value??"";input.oninput=()=>handler(input.value);label.append(input);return {label,input}}
+ function renderItems(){
+  const list=$("merchantItems"),m=selectedShop();list.replaceChildren();
+  if(!m){list.append(el("div","shop-empty","Create a merchant to add inventory."));return}
+  if(!m.items.length){list.append(el("div","shop-empty","No items yet. Add the first item when you're ready."));return}
+  for(const i of m.items){
+   const card=el("article","item-editor"),fields=el("div","item-fields"),actions=el("div","item-actions");
+   card.dataset.itemId=i.id;
+   const n=itemField("Item name","text",i.name,120,v=>{i.name=v;changeShops()});n.input.placeholder="Item name";
+   const p=itemField("Price (Kernels)","number",i.price,null,v=>{i.price=amount(v);changeShops()});p.input.placeholder="Ask merchant";p.input.onblur=()=>p.input.value=i.price??"";
+   const q=itemField("Stock","number",i.quantity,null,v=>{i.quantity=amount(v,true);updateSell();changeShops()});q.input.placeholder="Untracked";q.input.onblur=()=>q.input.value=i.quantity??"";
+   const d=itemField("Player-facing description","textarea",i.description,1500,v=>{i.description=v;changeShops()});d.input.placeholder="Optional details";
+   const sell=el("button","","Sell one"),remove=el("button","danger","Remove item");
+   function updateSell(){sell.disabled=i.quantity===null||i.quantity===0}
+   updateSell();sell.onclick=()=>{if(i.quantity===null||i.quantity===0)return;i.quantity--;q.input.value=i.quantity;updateSell();changeShops(true)};
+   remove.onclick=()=>{if(i.name&&!confirm("Remove "+i.name+" from this merchant?"))return;m.items=m.items.filter(x=>x.id!==i.id);renderItems();$("addItem").disabled=m.items.length>=250;changeShops(true)};
+   fields.append(n.label,p.label,q.label);actions.append(sell,remove);card.append(fields,d.label,actions);list.append(card)
+  }
+ }
+ function renderMerchant(){
+  const m=selectedShop();renderMerchantOptions();$("merchantName").value=m?.name||"";$("merchantDescription").value=m?.description||"";$("merchantName").disabled=!m;$("merchantDescription").disabled=!m;$("deleteMerchant").disabled=!m;$("addItem").disabled=!m||m.items.length>=250;$("addMerchant").disabled=shops.merchants.length>=60;$("inventoryTitle").textContent=m?(m.name||"Unnamed merchant")+" · Inventory":"Inventory";renderItems();merchantStatus()
+ }
+ $("merchantSelect").onchange=()=>{selectedMerchant=$("merchantSelect").value||null;renderMerchant()};
+ $("merchantName").oninput=()=>{const m=selectedShop();if(!m)return;m.name=$("merchantName").value;$("inventoryTitle").textContent=(m.name||"Unnamed merchant")+" · Inventory";const o=$("merchantSelect").selectedOptions[0];if(o)o.textContent=m.name||"Unnamed merchant";changeShops()};
+ $("merchantName").onblur=()=>{const m=selectedShop();if(m&&!m.name.trim()){m.name="Unnamed merchant";renderMerchant();changeShops(true)}};
+ $("merchantDescription").oninput=()=>{const m=selectedShop();if(m){m.description=$("merchantDescription").value;changeShops()}};
+ $("addMerchant").onclick=()=>{if(shops.merchants.length>=60)return;const m=newMerchant();shops.merchants.push(m);selectedMerchant=m.id;renderMerchant();changeShops(true);$("merchantName").focus();$("merchantName").select()};
+ $("deleteMerchant").onclick=()=>{const m=selectedShop();if(!m||!confirm("Delete "+(m.name||"this merchant")+" and its inventory?"))return;shops.merchants=shops.merchants.filter(x=>x.id!==m.id);if(shops.activeId===m.id)shops.activeId=null;selectedMerchant=shops.merchants[0]?.id||null;renderMerchant();changeShops(true)};
+ $("addItem").onclick=()=>{const m=selectedShop();if(!m||m.items.length>=250)return;m.items.push({id:makeId(),name:"",description:"",price:null,quantity:null});renderItems();$("addItem").disabled=m.items.length>=250;changeShops(true);$("merchantItems").lastElementChild?.querySelector("input")?.focus()};
+ $("revealShop").onclick=()=>{const m=selectedShop();if(m){shops.activeId=m.id;changeShops(true)}};
+ $("closeShop").onclick=()=>{shops.activeId=null;changeShops(true)};
+ $("shopSaveSession").onclick=()=>$("saveSession").click();
+
  const hostTag=makeRoom();
  function controls(){document.querySelectorAll("[data-map]").forEach(e=>e.disabled=!loaded);$("undo").disabled=!undos.length;$("redo").disabled=!redos.length}
  function render(){if(!loaded)return;ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(map,0,0);ctx.save();ctx.globalAlpha=+$("opacity").value/100;ctx.drawImage(mask,0,0);ctx.restore()}
  function fit(){if(!loaded)return;const stage=$("stage"),pad=stage.clientWidth<=760?14:38;const maxW=Math.max(1,stage.clientWidth-pad),maxH=Math.max(1,stage.clientHeight-pad);const scale=Math.min(maxW/map.width,maxH/map.height);$("wrap").style.width=Math.floor(map.width*scale)+"px";$("wrap").style.height=Math.floor(map.height*scale)+"px";cv.style.width="100%";cv.style.height="100%"}
  const resize=new ResizeObserver(fit);resize.observe($("stage"));
- function buildFrame(){let image=null;if(loaded){out.width=map.width;out.height=map.height;oc.fillStyle="#07100b";oc.fillRect(0,0,out.width,out.height);oc.drawImage(map,0,0);oc.drawImage(mask,0,0);image=out.toDataURL("image/jpeg",.88)}lastFrame=msg("frame",{image,seq:++sequence,host:hostTag});return lastFrame}
+ function buildFrame(){let image=null;if(loaded){out.width=map.width;out.height=map.height;oc.fillStyle="#07100b";oc.fillRect(0,0,out.width,out.height);oc.drawImage(map,0,0);oc.drawImage(mask,0,0);image=out.toDataURL("image/jpeg",.88)}lastFrame=msg("frame",{image,seq:++sequence,host:hostTag});return snapshotFrame()}
  function send(c,m){try{if(c.open)c.send(m)}catch{}}
- function publish(){clearTimeout(renderTimer);renderTimer=null;const f=buildFrame();if(bc)bc.postMessage(f);winList=winList.filter(w=>!w.closed);for(const w of winList){try{w.postMessage(f,origin)}catch{}}for(const c of connections)send(c,f)}
+ function broadcast(m){if(bc)bc.postMessage(m);winList=winList.filter(w=>!w.closed);for(const w of winList){try{w.postMessage(m,origin)}catch{}}for(const c of connections)send(c,m)}
+ function publish(){clearTimeout(renderTimer);renderTimer=null;broadcast(buildFrame())}
  function queuePublish(){if(renderTimer)return;renderTimer=setTimeout(publish,350)}
- function getFrame(){return lastFrame||buildFrame()}
+ function snapshotFrame(){return {...lastFrame,shop:publicShop(),shopSeq}}
+ function getFrame(){return lastFrame?snapshotFrame():buildFrame()}
  if(bc)bc.onmessage=e=>{if(acceptable(e.data)&&e.data.type==="request")bc.postMessage(getFrame())};
  window.addEventListener("message",e=>{if((origin==="*"||e.origin===origin)&&winList.includes(e.source)&&acceptable(e.data)&&e.data.type==="request"){e.source.postMessage(getFrame(),origin)}});
  function openDisplay(){const w=window.open(playerUrl(),"_blank");if(!w){status("Pop-up blocked. Allow pop-ups or open the player link manually.");return}winList.push(w);setTimeout(()=>{try{w.postMessage(getFrame(),origin)}catch{}},500);status("Player screen opened. Move that window to your TV.")}
@@ -159,7 +313,7 @@ function runDM(){
  function db(){if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{if(!window.indexedDB)return reject(new Error("Browser storage unavailable"));const req=indexedDB.open("pestmeester-map",1);req.onupgradeneeded=()=>req.result.createObjectStore("session");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});return dbPromise}
  async function store(){if(!loaded)return;try{const database=await db(),data=sessionData();await new Promise((resolve,reject)=>{const t=database.transaction("session","readwrite");t.objectStore("session").put(data,"current");t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)});status("Map and fog saved in this browser.")}catch{status("Browser storage unavailable. Download a session backup.")}}
  function queueSave(){clearTimeout(saveTimer);saveTimer=setTimeout(store,500)}
- function sessionData(){return {version:1,name,width:map.width,height:map.height,map:map.toDataURL("image/png"),fog:mask.toDataURL("image/png")}}
+ function sessionData(){return {version:2,name,width:loaded?map.width:0,height:loaded?map.height:0,map:loaded?map.toDataURL("image/png"):null,fog:loaded?mask.toDataURL("image/png"):null,shops:cleanShops(shops)}}
  function decode(src){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error("Could not read image"));img.src=src})}
  function setMap(img,newName,fogImg){
   const k=Math.min(1,1920/Math.max(img.width,img.height));map.width=Math.max(1,Math.round(img.width*k));map.height=Math.max(1,Math.round(img.height*k));mask.width=cv.width=map.width;mask.height=cv.height=map.height;mc.drawImage(img,0,0,map.width,map.height);
@@ -197,13 +351,13 @@ function runDM(){
  cv.addEventListener("pointermove",e=>{if(!loaded)return;ring(e);if(drawing){const p=point(e);paint(prev,p);prev=p}});
  function finish(){if(!drawing)return;drawing=false;prev=null;publish();queueSave()}
  cv.addEventListener("pointerup",finish);cv.addEventListener("pointercancel",finish);cv.addEventListener("lostpointercapture",finish);cv.addEventListener("pointerleave",()=>{$("ring").style.display="none"});
- document.addEventListener("keydown",e=>{if(["INPUT","TEXTAREA"].includes(e.target.tagName))return;if(e.key.toLowerCase()==="r"&&!e.ctrlKey&&!e.metaKey)select("reveal");if(e.key.toLowerCase()==="h"&&!e.ctrlKey&&!e.metaKey)select("hide");if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?redo():undo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();redo()}});
- $("saveSession").onclick=()=>{if(!loaded)return;const b=new Blob([JSON.stringify(sessionData())],{type:"application/json"});const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="pestmeester-map-session.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);status("Session backup downloaded. Keep it private.")};
- async function restore(d){if(!d||d.version!==1||typeof d.map!=="string"||typeof d.fog!=="string"||!d.map.startsWith("data:image/")||!d.fog.startsWith("data:image/"))throw new Error("Invalid session backup");const [img,fog]=await Promise.all([decode(d.map),decode(d.fog)]);setMap(img,String(d.name||"Restored map"),fog)}
+ document.addEventListener("keydown",e=>{if(["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)||e.target.isContentEditable||!$("dmShopBody").classList.contains("hidden"))return;if(e.key.toLowerCase()==="r"&&!e.ctrlKey&&!e.metaKey)select("reveal");if(e.key.toLowerCase()==="h"&&!e.ctrlKey&&!e.metaKey)select("hide");if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?redo():undo()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();redo()}});
+ $("saveSession").onclick=()=>{const b=new Blob([JSON.stringify(sessionData())],{type:"application/json"});const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="pestmeester-map-session.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);status("Session backup downloaded. Keep it private.")};
+ async function restore(d,includeShops=true){if(!d||![1,2].includes(d.version))throw new Error("Invalid session backup");const hasMap=typeof d.map==="string"&&typeof d.fog==="string"&&d.map.startsWith("data:image/")&&d.fog.startsWith("data:image/");if(!hasMap&&(d.version!==2||d.map!==null||d.fog!==null||!Array.isArray(d.shops?.merchants)))throw new Error("Invalid session backup");let img,fog;if(hasMap)[img,fog]=await Promise.all([decode(d.map),decode(d.fog)]);if(includeShops&&d.version===2&&Array.isArray(d.shops?.merchants)){shops=cleanShops(d.shops);selectedMerchant=shops.merchants[0]?.id||null;renderMerchant();changeShops(true)}if(hasMap)setMap(img,String(d.name||"Restored map"),fog)}
  $("restoreSession").onclick=()=>$("sessionFile").click();
- $("sessionFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(loaded&&!confirm("Replace the current session?")){e.target.value="";return}try{await restore(JSON.parse(await f.text()));status("Session restored.")}catch(err){alert(err.message)}finally{e.target.value=""}};
- controls();publish();
- (async()=>{try{const database=await db(),d=await new Promise((resolve,reject)=>{const q=database.transaction("session").objectStore("session").get("current");q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});if(d&&!loaded){await restore(d);status("Previous map session restored.")}}catch{}})();
+ $("sessionFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!confirm("Restore this backup? It may replace your map, fog and shop inventories.")){e.target.value="";return}try{await restore(JSON.parse(await f.text()));status("Session restored.")}catch(err){alert(err.message)}finally{e.target.value=""}};
+ renderMerchant();persistShops();controls();publish();
+ (async()=>{try{const database=await db(),d=await new Promise((resolve,reject)=>{const q=database.transaction("session").objectStore("session").get("current");q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)});if(d&&!loaded){await restore(d,false);status("Previous map session restored.")}}catch{}})();
 }
 </script>
 </body>
